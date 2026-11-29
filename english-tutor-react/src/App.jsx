@@ -39,6 +39,7 @@ import StudentHome from './pages/StudentHome'
 import StudentsPage from './pages/StudentsPage'
 import StudentProfilePage from './pages/StudentProfilePage'
 import ParentsPage from './pages/ParentsPage'
+import ArcadeDoor from './pages/ArcadeDoor'
 import { homePath } from './lib/permissions'
 import './styles/app.css'
 
@@ -107,6 +108,7 @@ export default function App() {
                 <Route path="/operations/students" element={<StudentsPage />} />
                 <Route path="/operations/schedule" element={<SchedulePage />} />
                 <Route path="/operations/parents" element={<ParentsPage />} />
+                <Route path="/operations/arcade" element={<ArcadeDoor />} />
               </Route>
 
               <Route element={<RequireAuth role="student" />}>

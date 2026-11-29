@@ -1,0 +1,30 @@
+# Production overlay. The web port is only on the VPS loopback.
+# The teacher platform nginx proxies https://<domain>/arcade/ to it.
+# Usage, from the teacher deploy script:
+#   docker compose -p kinz-arcade -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+
+services:
+  db:
+    environment:
+      POSTGRES_PASSWORD: ${ARCADE_DB_PASSWORD:?Set ARCADE_DB_PASSWORD}
+    ports: !reset []
+
+  api:
+    environment:
+      DATABASE_URL: postgresql+psycopg2://arcade:${ARCADE_DB_PASSWORD}@db:5432/kinz_arcade
+      PLAY_JWT_SECRET: ${ARCADE_PLAY_SECRET:?Set ARCADE_PLAY_SECRET}
+      SERVICE_TOKEN: ${ARCADE_SERVICE_TOKEN:?Set ARCADE_SERVICE_TOKEN}
+      DOOR_REQUIRED: "true"
+      DOOR_SECRET: ${ARCADE_DOOR_SECRET:?Set ARCADE_DOOR_SECRET}
+      RESET_SCHEMA: "false"
+      CORS_ORIGINS: https://kinz-teach.cloud
+    ports: !reset []
+
+  web:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_BASE: /arcade/
+    ports: !reset
+      - "127.0.0.1:5175:80"

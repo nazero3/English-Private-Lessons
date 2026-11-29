@@ -32,6 +32,12 @@ def get_current_profile(
     return profile
 
 
+def require_operations(profile: Profile = Depends(get_current_profile)) -> Profile:
+    if profile.role != AppRole.operations:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Operations access required")
+    return profile
+
+
 def require_manager(profile: Profile = Depends(get_current_profile)) -> Profile:
     if profile.role != AppRole.manager:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Manager access required")

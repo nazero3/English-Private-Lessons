@@ -148,6 +148,17 @@ function IconClock() {
   )
 }
 
+function IconArcade() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        fill="currentColor"
+        d="M6 4h12a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-3l1 3h-2l-1-3H11l-1 3H8l1-3H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm1 4v2h2V8H7Zm8 0a1.2 1.2 0 1 0 1.2 1.2A1.2 1.2 0 0 0 15 8Zm-3 2.2A1.2 1.2 0 1 0 13.2 11.4 1.2 1.2 0 0 0 12 10.2Z"
+      />
+    </svg>
+  )
+}
+
 function IconGrid() {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -176,6 +187,7 @@ function primaryNav(role) {
       { to: '/operations/students', label: 'Students', icon: <IconPeople /> },
       { to: '/operations/sessions', label: 'Sessions', icon: <IconCalendar /> },
       { to: '/operations/parents', label: 'Families', icon: <IconPeople /> },
+      { to: '/operations/arcade', label: 'Arcade', icon: <IconArcade /> },
     ]
   }
   if (role === 'teacher') {
@@ -315,6 +327,9 @@ export function AppLayout() {
                 </NavLink>
                 <NavLink className={navClass} to="/operations/sessions">
                   Sessions
+                </NavLink>
+                <NavLink className={navClass} to="/operations/arcade">
+                  Arcade
                 </NavLink>
               </>
             ) : null}

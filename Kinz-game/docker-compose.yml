@@ -1,0 +1,33 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: arcade
+      POSTGRES_PASSWORD: arcade
+      POSTGRES_DB: kinz_arcade
+    ports:
+      - "5433:5432"
+    volumes:
+      - arcade_pg:/var/lib/postgresql/data
+
+  api:
+    build: ./backend
+    environment:
+      DATABASE_URL: postgresql+psycopg2://arcade:arcade@db:5432/kinz_arcade
+      PLAY_JWT_SECRET: change-me-play
+      SERVICE_TOKEN: change-me-service
+      CORS_ORIGINS: http://localhost:5174,http://127.0.0.1:5174
+    ports:
+      - "8001:8001"
+    depends_on:
+      - db
+
+  web:
+    build: ./frontend
+    ports:
+      - "5174:80"
+    depends_on:
+      - api
+
+volumes:
+  arcade_pg:

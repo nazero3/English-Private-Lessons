@@ -10,8 +10,31 @@ if [[ ! -f .env ]]; then
   exit 1
 fi
 
+ensure_env() {
+  local key="$1"
+  local value="$2"
+  if ! grep -q "^${key}=." .env; then
+    echo "${key}=${value}" >> .env
+  fi
+}
+
 # shellcheck disable=SC1091
 source .env
+
+# One shared door secret. The arcade refuses play without a ticket signed by it.
+ensure_env ARCADE_DOOR_SECRET "$(openssl rand -hex 32)"
+ensure_env ARCADE_DB_PASSWORD "$(openssl rand -hex 16)"
+ensure_env ARCADE_PLAY_SECRET "$(openssl rand -hex 32)"
+ensure_env ARCADE_SERVICE_TOKEN "$(openssl rand -hex 32)"
+if ! grep -q "^ARCADE_PUBLIC_URL=." .env && [[ -n "${DOMAIN:-}" ]]; then
+  echo "ARCADE_PUBLIC_URL=https://${DOMAIN}/arcade" >> .env
+fi
+
+# Pick up the keys just written. Compose also reads this file.
+set -a
+# shellcheck disable=SC1091
+source .env
+set +a
 
 COMPOSE_FILES=(-f docker-compose.yml)
 if [[ -n "${DOMAIN:-}" ]]; then
@@ -31,13 +54,38 @@ docker compose "${COMPOSE_FILES[@]}" up -d --build
 
 echo ""
 echo "Waiting for API health..."
+healthy=0
 for _ in $(seq 1 30); do
   if curl -sf "http://127.0.0.1:${HTTP_PORT:-80}/api/health" >/dev/null 2>&1; then
     echo "Health check OK: http://127.0.0.1:${HTTP_PORT:-80}/api/health"
-    exit 0
+    healthy=1
+    break
   fi
   sleep 2
 done
 
-echo "Stack started but health check timed out. Check: docker compose logs api nginx"
-exit 1
+if [[ "$healthy" -ne 1 ]]; then
+  echo "Stack started but health check timed out. Check: docker compose logs api nginx"
+  exit 1
+fi
+
+ARCADE="$(cd "$ROOT/.." && pwd)/Kinz-game"
+if [[ -f "$ARCADE/scripts/serve.sh" && -n "${DOMAIN:-}" ]]; then
+  # shellcheck disable=SC1091
+  set -a
+  source .env
+  set +a
+  echo "Starting Kinz Arcade for ${ARCADE_PUBLIC_URL:-the operations desk}"
+  bash "$ARCADE/scripts/serve.sh"
+  for _ in $(seq 1 30); do
+    if curl -sf "http://127.0.0.1:5175/arcade/health" >/dev/null 2>&1; then
+      echo "Arcade health OK"
+      exit 0
+    fi
+    sleep 2
+  done
+  echo "Arcade started but health check timed out. Check: docker compose -p kinz-arcade logs"
+  exit 1
+fi
+
+exit 0

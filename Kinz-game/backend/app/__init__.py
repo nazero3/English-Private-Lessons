@@ -1,0 +1,1 @@
+"""Kinz Arcade API."""

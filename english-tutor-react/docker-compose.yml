@@ -23,6 +23,8 @@ services:
       JWT_EXPIRE_HOURS: ${JWT_EXPIRE_HOURS:-72}
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost}
       SEED_DEMO_USERS: ${SEED_DEMO_USERS:-true}
+      ARCADE_PUBLIC_URL: ${ARCADE_PUBLIC_URL:-}
+      ARCADE_DOOR_SECRET: ${ARCADE_DOOR_SECRET:-}
     depends_on:
       db:
         condition: service_healthy
@@ -37,6 +39,8 @@ services:
     restart: unless-stopped
     ports:
       - '${HTTP_PORT:-80}:80'
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     volumes:
       - ./nginx/nginx.conf:/etc/nginx/conf.d/default.conf:ro
       - ./public/books:/usr/share/nginx/html/books:ro

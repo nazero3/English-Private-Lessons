@@ -441,6 +441,10 @@ export const httpApi = {
     return request(`/api/prize-requests/${redemptionId}/fulfill`, { method: 'POST' })
   },
 
+  async openArcade() {
+    return request('/api/arcade/door', { method: 'POST' })
+  },
+
   async setParentSpotlight(parentId, payload) {
     return request(`/api/parents/${parentId}/spotlight`, { method: 'POST', body: JSON.stringify(payload) })
   },
