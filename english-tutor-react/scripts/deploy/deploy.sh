@@ -83,7 +83,9 @@ if [[ -f "$ARCADE/scripts/serve.sh" && -n "${DOMAIN:-}" ]]; then
   bash "$ARCADE/scripts/serve.sh"
   arcade_ok=0
   for _ in $(seq 1 40); do
-    if curl -sf --max-time 5 "http://127.0.0.1:5175/arcade/health" >/dev/null 2>&1; then
+    # The public path is the one Operations uses. The loopback port is only a
+    # local signal, and a missed host binding must not fail a working arcade.
+    if curl -sf --max-time 10 "https://${DOMAIN}/arcade/health" >/dev/null 2>&1; then
       echo "Arcade health OK"
       arcade_ok=1
       break
@@ -92,16 +94,10 @@ if [[ -f "$ARCADE/scripts/serve.sh" && -n "${DOMAIN:-}" ]]; then
   done
   if [[ "$arcade_ok" -ne 1 ]]; then
     echo "Arcade health check failed. Last response:"
-    curl -sS --max-time 5 -D - "http://127.0.0.1:5175/arcade/health" || true
+    curl -sS --max-time 15 -D - "https://${DOMAIN}/arcade/health" || true
     echo
     docker compose -p kinz-arcade ps || true
     docker compose -p kinz-arcade logs --tail 80 || true
-    exit 1
-  fi
-  if ! curl -sf --max-time 15 "https://${DOMAIN}/arcade/health" >/dev/null 2>&1; then
-    echo "Arcade answers on the host, but https://${DOMAIN}/arcade/health did not."
-    curl -sS --max-time 15 -D - "https://${DOMAIN}/arcade/health" || true
-    echo
     exit 1
   fi
   echo "Public arcade health OK"
