@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../../kinz/lib/auth.jsx'
-import { KINZ_LOGO, fmtDate, fmtPct, fmtScore } from '../../kinz/lib/format'
+import { fmtDate, fmtPct, fmtScore } from '../../kinz/lib/format'
 import { useSelectedChild } from '../../kinz/lib/useSelectedChild'
 import { courseKey, courseTitle, firstName, isPerformanceTag, lessonTitle, tagLabel } from '../labels'
 import { coursesFor, learnedFor } from '../readProgress'
@@ -56,8 +56,10 @@ export default function ProgressPage() {
     <div className="family-app">
       <header className="family-bar">
         <Link to="/family" className="family-bar__brand">
-          <img src={KINZ_LOGO} alt="" />
-          <span>Kinz Platform</span>
+          <picture>
+            <source srcSet="/kinz/wordmark.webp" type="image/webp" />
+            <img src="/kinz/wordmark.png" alt="KINZ" width="160" height="64" />
+          </picture>
         </Link>
         <button type="button" className="family-textbtn" onClick={() => signOut()}>
           خروج
