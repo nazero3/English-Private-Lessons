@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { FALLBACK_LUMINATE } from '../data/luminateFallback'
 import { api } from '../lib/api'
 import { useAuth } from '../lib/auth.jsx'
-import { COPY, HOW_IT_WORKS, INSTAGRAM, KINZ_LOGO, POINT_SOURCES, SITE, TIER_LABEL, WHATSAPP, fmtDate } from '../lib/format'
+import { COPY, DISCOUNT_FAMILIES, HOW_IT_WORKS, INSTAGRAM, KINZ_LOGO, POINT_SOURCES, SITE, TIER_LABEL, WHATSAPP, fmtDate } from '../lib/format'
 import TierLadder from '../components/TierLadder.jsx'
 
 function PersonCard({ person }) {
@@ -116,6 +116,23 @@ export default function LuminatePage() {
           <p className="muted">برونز للترحيب، فضة بعد النقاط، بلاتين لأعلى المزايا. الاستبدال لا يخفض الفئة.</p>
         </div>
         <TierLadder />
+      </section>
+
+      <section className="section" id="discount-families">
+        <div className="section-head">
+          <h2>عائلات معها الخصم</h2>
+          <div className="gold-rule" />
+          <p className="muted">ثلاث فئات: ذهبي، فضي، وبرونزي.</p>
+        </div>
+        <div className="tier-ladder honor-ladder">
+          {DISCOUNT_FAMILIES.map((row) => (
+            <article key={row.tier} className={`tier-card ${row.tier}`}>
+              <span className="tier-orb" aria-hidden="true" />
+              <p className="honor-tier">{row.title}</p>
+              <h3>{row.name}</h3>
+            </article>
+          ))}
+        </div>
       </section>
 
       <section className="section" id="points">

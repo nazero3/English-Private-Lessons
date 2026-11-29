@@ -40,6 +40,13 @@ export const TIER_STORY = [
   { tier: 'platinum', title: 'بلاتين', hint: 'الفئة الأعلى — أعلى المزايا والخصومات', points: 1000, discount: '15٪' },
 ]
 
+/** Families shown on the public parents page as holding a Kinz discount. */
+export const DISCOUNT_FAMILIES = [
+  { tier: 'gold', title: 'ذهبي', name: 'ياسين الناعمة' },
+  { tier: 'silver', title: 'فضي', name: 'يحيى كنعان' },
+  { tier: 'bronze', title: 'برونزي', name: 'انجي وجمانة العسة' },
+]
+
 export const POINT_SOURCES = [
   { id: 'attendance', title: 'المواظبة والحضور', text: 'تُمنح عند التزام الطالب بالحضور في موعده.' },
   { id: 'homework', title: 'تسليم الواجبات', text: 'نقاط تشجيعية عند تصحيح الواجب في موعده.' },
