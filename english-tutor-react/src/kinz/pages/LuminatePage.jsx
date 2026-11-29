@@ -77,18 +77,21 @@ export default function LuminatePage() {
               </a>
             </div>
           </div>
-          <ul className="hero-honors">
-            {DISCOUNT_FAMILIES.map((row) => (
-              <li key={row.tier} className={`hero-pass hero-pass--${row.tier}`}>
-                <span>عائلة كينز · {row.title}</span>
-                <strong>{row.name}</strong>
-                <em>{COPY.motto}</em>
-                <div>
-                  <span>خصم {row.discount}</span>
-                </div>
-              </li>
-            ))}
-          </ul>
+          <div className="hero-set">
+            <p className="hero-motto">{COPY.motto}</p>
+            <span className="hero-motto__rule" aria-hidden="true" />
+            <ul className="hero-honors">
+              {DISCOUNT_FAMILIES.map((row) => (
+                <li key={row.tier} className={`hero-pass hero-pass--${row.tier}`}>
+                  <span>عائلة كينز · {row.title}</span>
+                  <strong>{row.name}</strong>
+                  <div>
+                    <span>خصم {row.discount}</span>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
       </header>
 

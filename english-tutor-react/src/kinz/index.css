@@ -174,13 +174,36 @@
   text-underline-offset: 0.28em;
 }
 
+.kinz-root .hero-set {
+  display: grid;
+  justify-items: center;
+  gap: 0.85rem;
+}
+
+.kinz-root .hero-motto {
+  margin: 0;
+  color: var(--gold);
+  font-size: clamp(1.25rem, 2.4vw, 1.7rem);
+  font-weight: 700;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.kinz-root .hero-motto__rule {
+  width: 72px;
+  height: 4px;
+  border-radius: 99px;
+  background: var(--gold);
+}
+
 .kinz-root .hero-honors {
   list-style: none;
-  margin: 0;
+  width: 100%;
+  margin: 0.35rem 0 0;
   padding: 0;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.75rem;
+  gap: 1rem;
   align-items: stretch;
 }
 
@@ -188,14 +211,15 @@
   display: flex;
   flex-direction: column;
   min-width: 0;
-  border-radius: 16px;
-  padding: 0.85rem 0.85rem 0.7rem;
+  min-height: 168px;
+  border-radius: 18px;
+  padding: 1.2rem 1.15rem 1rem;
   color: #fff;
-  box-shadow: 0 16px 28px rgba(0, 0, 0, 0.28);
+  box-shadow: 0 18px 32px rgba(0, 0, 0, 0.28);
 }
 
 .kinz-root .hero-pass > span {
-  font-size: 0.72rem;
+  font-size: 0.82rem;
   font-weight: 700;
   line-height: 1.35;
   opacity: 0.92;
@@ -203,25 +227,18 @@
 
 .kinz-root .hero-pass strong {
   display: block;
-  font-size: 1.05rem;
+  font-size: 1.35rem;
   line-height: 1.35;
-  margin: 0.7rem 0 0.3rem;
-}
-
-.kinz-root .hero-pass em {
-  font-style: normal;
-  font-size: 0.78rem;
-  line-height: 1.45;
-  opacity: 0.88;
+  margin-top: 0.85rem;
 }
 
 .kinz-root .hero-pass div {
   display: flex;
   justify-content: flex-end;
   margin-top: auto;
-  padding-top: 0.9rem;
+  padding-top: 1.35rem;
   font-weight: 700;
-  font-size: 0.82rem;
+  font-size: 0.95rem;
 }
 
 .kinz-root .hero-pass--gold {
@@ -238,12 +255,16 @@
 }
 
 @media (max-width: 720px) {
-  .kinz-root .hero-honors { gap: 0.45rem; }
-  .kinz-root .hero-pass { padding: 0.6rem 0.5rem 0.5rem; border-radius: 12px; }
-  .kinz-root .hero-pass > span { font-size: 0.62rem; }
-  .kinz-root .hero-pass strong { font-size: 0.82rem; margin-top: 0.45rem; }
-  .kinz-root .hero-pass em { font-size: 0.68rem; }
-  .kinz-root .hero-pass div { font-size: 0.68rem; padding-top: 0.55rem; }
+  .kinz-root .hero-motto { font-size: 1.15rem; }
+  .kinz-root .hero-honors { gap: 0.55rem; }
+  .kinz-root .hero-pass {
+    min-height: 132px;
+    padding: 0.75rem 0.6rem 0.65rem;
+    border-radius: 14px;
+  }
+  .kinz-root .hero-pass > span { font-size: 0.68rem; }
+  .kinz-root .hero-pass strong { font-size: 0.95rem; margin-top: 0.55rem; }
+  .kinz-root .hero-pass div { font-size: 0.75rem; padding-top: 0.85rem; }
 }
 
 .kinz-root .section {
