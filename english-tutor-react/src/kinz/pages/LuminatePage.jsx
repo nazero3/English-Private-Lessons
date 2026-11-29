@@ -77,17 +77,18 @@ export default function LuminatePage() {
               </a>
             </div>
           </div>
-          <div className="hero-stage" aria-hidden="true">
-            <div className="hero-pass hero-pass--silver" />
-            <article className="hero-pass hero-pass--front">
-              <span>عائلة كينز · برونز</span>
-              <strong>أم سارة</strong>
-              <em>{COPY.motto}</em>
-              <div>
-                <span>خصم 5٪</span>
-              </div>
-            </article>
-          </div>
+          <ul className="hero-honors">
+            {DISCOUNT_FAMILIES.map((row) => (
+              <li key={row.tier} className={`hero-pass hero-pass--${row.tier}`}>
+                <span>عائلة كينز · {row.title}</span>
+                <strong>{row.name}</strong>
+                <em>{COPY.motto}</em>
+                <div>
+                  <span>خصم {row.discount}</span>
+                </div>
+              </li>
+            ))}
+          </ul>
         </div>
       </header>
 
@@ -116,23 +117,6 @@ export default function LuminatePage() {
           <p className="muted">برونز للترحيب، فضة بعد النقاط، بلاتين لأعلى المزايا. الاستبدال لا يخفض الفئة.</p>
         </div>
         <TierLadder />
-      </section>
-
-      <section className="section" id="discount-families">
-        <div className="section-head">
-          <h2>عائلات معها الخصم</h2>
-          <div className="gold-rule" />
-          <p className="muted">ثلاث فئات: ذهبي، فضي، وبرونزي.</p>
-        </div>
-        <div className="tier-ladder honor-ladder">
-          {DISCOUNT_FAMILIES.map((row) => (
-            <article key={row.tier} className={`tier-card ${row.tier}`}>
-              <span className="tier-orb" aria-hidden="true" />
-              <p className="honor-tier">{row.title}</p>
-              <h3>{row.name}</h3>
-            </article>
-          ))}
-        </div>
       </section>
 
       <section className="section" id="points">

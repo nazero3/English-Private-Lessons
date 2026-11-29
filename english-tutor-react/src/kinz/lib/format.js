@@ -40,11 +40,11 @@ export const TIER_STORY = [
   { tier: 'platinum', title: 'بلاتين', hint: 'الفئة الأعلى — أعلى المزايا والخصومات', points: 1000, discount: '15٪' },
 ]
 
-/** Families shown on the public parents page as holding a Kinz discount. */
+/** Families on the parents-page hero cards. Discounts match the published ladder. */
 export const DISCOUNT_FAMILIES = [
-  { tier: 'gold', title: 'ذهبي', name: 'ياسين الناعمة' },
-  { tier: 'silver', title: 'فضي', name: 'يحيى كنعان' },
-  { tier: 'bronze', title: 'برونزي', name: 'انجي وجمانة العسة' },
+  { tier: 'gold', title: 'ذهبي', name: 'ياسين الناعمة', discount: '15٪' },
+  { tier: 'silver', title: 'فضي', name: 'يحيى كنعان', discount: '10٪' },
+  { tier: 'bronze', title: 'برونزي', name: 'انجي وجمانة العسة', discount: '5٪' },
 ]
 
 export const POINT_SOURCES = [

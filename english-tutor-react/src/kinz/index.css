@@ -174,50 +174,76 @@
   text-underline-offset: 0.28em;
 }
 
-.kinz-root .hero-stage {
-  position: relative;
-  min-height: 250px;
-  max-width: 340px;
-  margin-inline-start: auto;
+.kinz-root .hero-honors {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  align-items: stretch;
 }
 
 .kinz-root .hero-pass {
-  border-radius: 18px;
-  min-height: 198px;
-}
-
-.kinz-root .hero-pass--silver {
-  position: absolute;
-  inset-inline-start: 18px;
-  top: 22px;
-  width: 86%;
-  background: linear-gradient(145deg, #e8edf3, #9aa3b0);
-  transform: rotate(-8deg);
-  opacity: 0.7;
-}
-
-.kinz-root .hero-pass--front {
-  position: relative;
-  padding: 1.2rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border-radius: 16px;
+  padding: 0.85rem 0.85rem 0.7rem;
   color: #fff;
-  background: linear-gradient(145deg, #8a4b1f, #cd7f32 45%, #5c3014);
-  box-shadow: 0 22px 40px rgba(0, 0, 0, 0.28);
+  box-shadow: 0 16px 28px rgba(0, 0, 0, 0.28);
 }
 
-.kinz-root .hero-pass--front span { font-size: 0.82rem; font-weight: 700; opacity: 0.9; }
-.kinz-root .hero-pass--front strong { display: block; font-size: 1.55rem; margin: 1.1rem 0 0.3rem; }
-.kinz-root .hero-pass--front em { font-style: normal; opacity: 0.85; }
-.kinz-root .hero-pass--front div {
+.kinz-root .hero-pass > span {
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.35;
+  opacity: 0.92;
+}
+
+.kinz-root .hero-pass strong {
+  display: block;
+  font-size: 1.05rem;
+  line-height: 1.35;
+  margin: 0.7rem 0 0.3rem;
+}
+
+.kinz-root .hero-pass em {
+  font-style: normal;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  opacity: 0.88;
+}
+
+.kinz-root .hero-pass div {
   display: flex;
   justify-content: flex-end;
-  margin-top: 1.6rem;
+  margin-top: auto;
+  padding-top: 0.9rem;
   font-weight: 700;
+  font-size: 0.82rem;
 }
 
-@media (min-width: 860px) {
-  .kinz-root .hero-inner {
-    grid-template-columns: 1.15fr 0.85fr;
-  }
+.kinz-root .hero-pass--gold {
+  color: var(--navy);
+  background: linear-gradient(145deg, #c4922a, #ffe08a 42%, #a8740c);
+}
+.kinz-root .hero-pass--silver {
+  color: var(--navy);
+  background: linear-gradient(145deg, #8d96a3, #f3f6fa 45%, #6a7380);
+}
+.kinz-root .hero-pass--bronze {
+  color: #fff;
+  background: linear-gradient(145deg, #8a4b1f, #cd7f32 45%, #5c3014);
+}
+
+@media (max-width: 720px) {
+  .kinz-root .hero-honors { gap: 0.45rem; }
+  .kinz-root .hero-pass { padding: 0.6rem 0.5rem 0.5rem; border-radius: 12px; }
+  .kinz-root .hero-pass > span { font-size: 0.62rem; }
+  .kinz-root .hero-pass strong { font-size: 0.82rem; margin-top: 0.45rem; }
+  .kinz-root .hero-pass em { font-size: 0.68rem; }
+  .kinz-root .hero-pass div { font-size: 0.68rem; padding-top: 0.55rem; }
 }
 
 .kinz-root .section {
@@ -748,25 +774,9 @@
 
 .kinz-root .tier-card.bronze .tier-orb { background: linear-gradient(145deg, #e0a36a, #8a4b1f); }
 .kinz-root .tier-card.silver .tier-orb { background: linear-gradient(145deg, #f3f6fa, #8d96a3); }
-.kinz-root .tier-card.gold .tier-orb {
-  background: linear-gradient(145deg, #ffe7a3, #c8870a);
-  box-shadow: inset 0 0 0 1px rgba(251, 176, 59, 0.75);
-}
 .kinz-root .tier-card.platinum .tier-orb {
   background: linear-gradient(145deg, #f7e7b8, #cfc6b0);
   box-shadow: inset 0 0 0 1px rgba(251, 176, 59, 0.55);
-}
-
-.kinz-root .honor-tier {
-  margin: 0 0 0.35rem;
-  font-size: 0.82rem;
-  font-weight: 700;
-  color: var(--muted);
-}
-
-.kinz-root .honor-ladder h3 {
-  font-size: 1.2rem;
-  line-height: 1.45;
 }
 
 .kinz-root .welcome-overlay {
@@ -819,7 +829,6 @@
   }
   .kinz-root .tier-card.bronze { transform: translateY(10px); }
   .kinz-root .tier-card.platinum { transform: translateY(-10px); }
-  .kinz-root .honor-ladder .tier-card.gold { transform: translateY(-10px); }
 }
 
 .kinz-root .hero .gift {
