@@ -65,7 +65,7 @@ Edit `.env` before sharing with teachers:
 |----------|------------------|
 | `JWT_SECRET` | Auto-generated — keep secret |
 | `POSTGRES_PASSWORD` | Auto-generated — keep secret |
-| `SEED_DEMO_USERS` | `false` after first login |
+| `SEED_DEMO_USERS` | `false` (leave it off; `true` is a local demo only) |
 | `CORS_ORIGINS` | `https://your-domain.com` (or `http://YOUR_IP` for IP-only) |
 
 ## Phase 4 — Deploy (IP-only, HTTP)
@@ -77,7 +77,7 @@ bash scripts/deploy/verify.sh YOUR_SERVER_IP
 
 Open `http://YOUR_SERVER_IP` in a browser.
 
-Demo logins (change passwords immediately):
+Demo logins exist only when `SEED_DEMO_USERS=true`. Leave that off on a server teachers use:
 
 | Role | Email | Password |
 |------|-------|----------|
@@ -130,8 +130,7 @@ bash scripts/deploy/install-backup-cron.sh
 bash scripts/deploy/backup-db.sh
 ```
 
-- Change all demo passwords via the manager dashboard.
-- Set `SEED_DEMO_USERS=false` in `.env`, then `bash scripts/deploy/deploy.sh`.
+- Leave `SEED_DEMO_USERS=false`. If an older deploy created the demo accounts, disable them in the manager dashboard, then redeploy.
 - Optional: enable DigitalOcean droplet snapshots ($1–2/mo).
 
 ## Local development (without Docker)
@@ -172,7 +171,7 @@ Open http://localhost:5173
 | `DOMAIN` | `.env` | Enables Caddy HTTPS when set |
 | `ACME_EMAIL` | `.env` | Let's Encrypt registration email |
 | `CORS_ORIGINS` | `.env` | Allowed browser origins for API |
-| `SEED_DEMO_USERS` | `.env` | Set `false` after first deploy |
+| `SEED_DEMO_USERS` | `.env` | `false` on any server teachers use |
 | `VITE_API_URL` | build-time | Leave empty for same-origin `/api` (default in Docker) |
 
 ## Files

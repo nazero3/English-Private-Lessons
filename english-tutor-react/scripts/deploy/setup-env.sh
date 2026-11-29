@@ -27,6 +27,6 @@ fi
 echo "Created .env with random JWT_SECRET and POSTGRES_PASSWORD."
 echo ""
 echo "Before going live:"
-echo "  1. Set SEED_DEMO_USERS=false after first login"
+echo "  1. Leave SEED_DEMO_USERS=false. Set it true only for a local demo."
 echo "  2. Set DOMAIN and ACME_EMAIL when you have a domain"
 echo "  3. Set CORS_ORIGINS=https://your-domain.com"

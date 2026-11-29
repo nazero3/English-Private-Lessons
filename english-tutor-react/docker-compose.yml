@@ -22,7 +22,7 @@ services:
       JWT_SECRET: ${JWT_SECRET:-change-me-in-production}
       JWT_EXPIRE_HOURS: ${JWT_EXPIRE_HOURS:-72}
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost}
-      SEED_DEMO_USERS: ${SEED_DEMO_USERS:-true}
+      SEED_DEMO_USERS: ${SEED_DEMO_USERS:-false}
       ARCADE_PUBLIC_URL: ${ARCADE_PUBLIC_URL:-}
       ARCADE_DOOR_SECRET: ${ARCADE_DOOR_SECRET:-}
     depends_on:
