@@ -1,5 +1,6 @@
-# Production overlay. The web port is only on the VPS loopback.
-# The teacher platform nginx proxies https://<domain>/arcade/ to it.
+# Production overlay. The web port stays on the VPS loopback for the deploy
+# health check. The teacher nginx reaches this web container on the kinz-edge
+# network, because a loopback port is not visible from another container.
 # Usage, from the teacher deploy script:
 #   docker compose -p kinz-arcade -f docker-compose.yml -f docker-compose.prod.yml up -d --build
 
@@ -28,3 +29,10 @@ services:
         VITE_BASE: /arcade/
     ports: !reset
       - "127.0.0.1:5175:80"
+    networks:
+      - default
+      - kinz-edge
+
+networks:
+  kinz-edge:
+    external: true

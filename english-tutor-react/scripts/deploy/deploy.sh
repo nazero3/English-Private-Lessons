@@ -50,6 +50,10 @@ else
   echo "No DOMAIN set — deploying HTTP on port ${HTTP_PORT:-80} (IP-only mode)"
 fi
 
+if [[ -n "${DOMAIN:-}" ]]; then
+  docker network inspect kinz-edge >/dev/null 2>&1 || docker network create kinz-edge
+fi
+
 docker compose "${COMPOSE_FILES[@]}" up -d --build
 
 echo ""
@@ -77,15 +81,30 @@ if [[ -f "$ARCADE/scripts/serve.sh" && -n "${DOMAIN:-}" ]]; then
   set +a
   echo "Starting Kinz Arcade for ${ARCADE_PUBLIC_URL:-the operations desk}"
   bash "$ARCADE/scripts/serve.sh"
-  for _ in $(seq 1 30); do
-    if curl -sf "http://127.0.0.1:5175/arcade/health" >/dev/null 2>&1; then
+  arcade_ok=0
+  for _ in $(seq 1 40); do
+    if curl -sf --max-time 5 "http://127.0.0.1:5175/arcade/health" >/dev/null 2>&1; then
       echo "Arcade health OK"
-      exit 0
+      arcade_ok=1
+      break
     fi
     sleep 2
   done
-  echo "Arcade started but health check timed out. Check: docker compose -p kinz-arcade logs"
-  exit 1
+  if [[ "$arcade_ok" -ne 1 ]]; then
+    echo "Arcade health check failed. Last response:"
+    curl -sS --max-time 5 -D - "http://127.0.0.1:5175/arcade/health" || true
+    echo
+    docker compose -p kinz-arcade ps || true
+    docker compose -p kinz-arcade logs --tail 80 || true
+    exit 1
+  fi
+  if ! curl -sf --max-time 15 "https://${DOMAIN}/arcade/health" >/dev/null 2>&1; then
+    echo "Arcade answers on the host, but https://${DOMAIN}/arcade/health did not."
+    curl -sS --max-time 15 -D - "https://${DOMAIN}/arcade/health" || true
+    echo
+    exit 1
+  fi
+  echo "Public arcade health OK"
 fi
 
 exit 0

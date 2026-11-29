@@ -1,7 +1,9 @@
+import time
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy.exc import OperationalError
 
 from app.config import get_settings
 from app.database import Base, engine
@@ -10,13 +12,28 @@ from app.modules.placement import PLACEMENT_CODE
 from app.seed_demo import seed_demo
 
 
+def _prepare_schema(settings) -> None:
+    """Wait briefly for Postgres, then create tables. Local sqlite does not wait."""
+    last_error = None
+    for attempt in range(30):
+        try:
+            if settings.reset_schema:
+                Base.metadata.drop_all(bind=engine)
+            Base.metadata.create_all(bind=engine)
+            return
+        except OperationalError as exc:
+            last_error = exc
+            time.sleep(1)
+            if attempt == 0:
+                print("[kinz-arcade] database not ready, waiting")
+    raise last_error
+
+
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     settings = get_settings()
     # The local sqlite prototype recreates the schema. Production keeps its data.
-    if settings.reset_schema:
-        Base.metadata.drop_all(bind=engine)
-    Base.metadata.create_all(bind=engine)
+    _prepare_schema(settings)
     try:
         code = seed_demo()
         print(f"[kinz-arcade] demo code ready: {code}")

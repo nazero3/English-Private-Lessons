@@ -9,9 +9,16 @@ services:
       - "5433:5432"
     volumes:
       - arcade_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U arcade -d kinz_arcade"]
+      interval: 2s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
 
   api:
     build: ./backend
+    restart: unless-stopped
     environment:
       DATABASE_URL: postgresql+psycopg2://arcade:arcade@db:5432/kinz_arcade
       PLAY_JWT_SECRET: change-me-play
@@ -20,10 +27,12 @@ services:
     ports:
       - "8001:8001"
     depends_on:
-      - db
+      db:
+        condition: service_healthy
 
   web:
     build: ./frontend
+    restart: unless-stopped
     ports:
       - "5174:80"
     depends_on:
