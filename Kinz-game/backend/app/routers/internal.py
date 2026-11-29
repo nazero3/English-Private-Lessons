@@ -33,7 +33,6 @@ def create_mission(
             lesson_id=body.lesson_id,
             curriculum=body.curriculum,
             max_runs=body.max_runs,
-            demo_code=body.demo_code,
         )
         db.commit()
     except MissionFactoryError as exc:

@@ -147,7 +147,12 @@ class PlayService:
         return self._mission_state(mission, run, token)
 
     def answer_enemy(self, mission_id: str, run_id: str, item_id: str, answer: str) -> dict:
-        """Grade one path encounter. Correct advances; wrong costs a soul."""
+        """Grade one path encounter. Correct advances; wrong costs a soul.
+
+        The expected answer stays on the server while this enemy is still
+        the one in front of the student. It is included in ``mistakes`` only
+        after the path is cleared.
+        """
         mission = self._mission(mission_id)
         if self.placement.is_placement(mission):
             raise PlayError("placement", "Answer this on the placement test, not the path", 409)
@@ -237,7 +242,7 @@ class PlayService:
                 token = self.mint_play_token(mission.id, run.id)
                 state = self._mission_state(mission, run, token)
                 state["event"] = event
-                state["last_result"] = {"correct": False, "expected": graded.expected_display}
+                state["last_result"] = {"correct": False}
                 state["practice"] = self._practice_public(practice)
                 return state
             event = "hit"
@@ -246,10 +251,7 @@ class PlayService:
         token = self.mint_play_token(mission.id, run.id)
         state = self._mission_state(mission, run, token)
         state["event"] = event
-        state["last_result"] = {
-            "correct": graded.correct,
-            "expected": graded.expected_display if not graded.correct else None,
-        }
+        state["last_result"] = {"correct": graded.correct}
         return state
 
     def submit_run(self, mission_id: str, run_id: str, answers: list[dict]) -> dict:

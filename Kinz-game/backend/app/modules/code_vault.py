@@ -71,16 +71,30 @@ class CodeVault:
         return issued.plaintext
 
     def _rate_limited(self, ip: str) -> bool:
+        """Per address, then a higher ceiling for the whole arcade.
+
+        The per-address count is what locks a student. The global count
+        stops a flood of distinct addresses. One address cannot reach the
+        global ceiling on its own, because it is already stopped at the
+        lower limit.
+        """
         since = datetime.now(timezone.utc) - timedelta(
             seconds=self.settings.redeem_fail_window_seconds
         )
-        count = self.db.scalar(
+        per_address = self.db.scalar(
             select(func.count()).select_from(RedeemFailure).where(
                 RedeemFailure.ip == ip,
                 RedeemFailure.created_at >= since,
             )
         )
-        return (count or 0) >= self.settings.redeem_fail_limit
+        if (per_address or 0) >= self.settings.redeem_fail_limit:
+            return True
+        total = self.db.scalar(
+            select(func.count())
+            .select_from(RedeemFailure)
+            .where(RedeemFailure.created_at >= since)
+        )
+        return (total or 0) >= self.settings.redeem_fail_global_limit
 
     def _record_failure(self, ip: str, code: str) -> None:
         self.db.add(

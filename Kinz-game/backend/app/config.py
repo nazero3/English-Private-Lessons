@@ -24,12 +24,47 @@ class Settings(BaseSettings):
     door_secret: str = ""
     code_ttl_days: int = 7
     max_runs_per_mission: int = 5
+    # One student address. A shared school proxy must not be this bucket.
     redeem_fail_limit: int = 8
+    # Whole arcade, far above one class of typos, so one address cannot
+    # fill it and lock everyone else.
+    redeem_fail_global_limit: int = 200
     redeem_fail_window_seconds: int = 300
 
     @property
     def cors_origin_list(self) -> list[str]:
         return [o.strip() for o in self.cors_origins.split(",") if o.strip()]
+
+
+# Published in this repo and in the local compose file. A locked deployment
+# that is still using one of these is open to anyone who has read the source.
+PLACEHOLDER_SECRETS = frozenset(
+    {
+        "dev-play-secret-change-me",
+        "change-me-play",
+        "dev-service-token-change-me",
+        "change-me-service",
+    }
+)
+
+
+def assert_deploy_secrets(settings: Settings) -> None:
+    """Refuse to serve a door-locked arcade that is still on a published secret."""
+    if not settings.door_required:
+        return
+    bad: list[str] = []
+    if settings.play_jwt_secret.strip() in PLACEHOLDER_SECRETS:
+        bad.append("PLAY_JWT_SECRET")
+    if settings.service_token.strip() in PLACEHOLDER_SECRETS:
+        bad.append("SERVICE_TOKEN")
+    if not settings.door_secret.strip() or settings.door_secret.strip() in PLACEHOLDER_SECRETS:
+        bad.append("DOOR_SECRET")
+    if bad:
+        names = ", ".join(bad)
+        raise RuntimeError(
+            "Kinz Arcade will not start while the operations door is required "
+            f"and these still use a placeholder: {names}"
+        )
 
 
 @lru_cache

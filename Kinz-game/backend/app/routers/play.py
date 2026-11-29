@@ -2,6 +2,7 @@ from fastapi import APIRouter, Depends, Header, HTTPException, Request
 
 from app.config import Settings
 from app.deps import play_service, require_desk, require_play_auth, settings_dep
+from app.modules.client_address import client_address
 from app.modules.door import mint_desk, verify_ticket
 from app.modules.play_service import PlayError, PlayService
 from app.schemas import (
@@ -62,7 +63,7 @@ def open_door(body: DoorTicket, settings: Settings = Depends(settings_dep)):
 
 @router.post("/redeem")
 def redeem(body: RedeemRequest, request: Request, service: PlayService = Depends(play_service)):
-    ip = request.client.host if request.client else "unknown"
+    ip = client_address(request)
     try:
         return service.redeem(body.code, ip)
     except PlayError as exc:

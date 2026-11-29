@@ -5,7 +5,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.exc import OperationalError
 
-from app.config import get_settings
+from app.config import assert_deploy_secrets, get_settings
 from app.database import Base, engine
 from app.routers import health, internal, play
 from app.modules.placement import PLACEMENT_CODE
@@ -32,6 +32,7 @@ def _prepare_schema(settings) -> None:
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     settings = get_settings()
+    assert_deploy_secrets(settings)
     # The local sqlite prototype recreates the schema. Production keeps its data.
     _prepare_schema(settings)
     try:
