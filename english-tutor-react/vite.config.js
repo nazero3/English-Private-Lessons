@@ -52,7 +52,9 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2,webmanifest}'],
         globIgnores: ['**/books/**', '**/*.pdf'],
         navigateFallback: '/index.html',
-        navigateFallbackDenylist: [/^\/api\//, /^\/books\//],
+        // /arcade/ is Kinz Arcade, a separate app. Serving this shell for that
+        // path makes the router send the operations account back to /operations.
+        navigateFallbackDenylist: [/^\/api\//, /^\/books\//, /^\/arcade/],
         runtimeCaching: [
           {
             urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
