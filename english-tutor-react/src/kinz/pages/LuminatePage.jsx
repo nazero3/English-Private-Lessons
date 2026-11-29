@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { FALLBACK_LUMINATE } from '../data/luminateFallback'
 import { api } from '../lib/api'
 import { useAuth } from '../lib/auth.jsx'
-import { COPY, DISCOUNT_FAMILIES, HOW_IT_WORKS, INSTAGRAM, KINZ_LOGO, POINT_SOURCES, SITE, TIER_LABEL, WHATSAPP, fmtDate } from '../lib/format'
+import { COPY, DISCOUNT_FAMILIES, HOW_IT_WORKS, INSTAGRAM, POINT_SOURCES, SITE, TIER_LABEL, WHATSAPP, fmtDate } from '../lib/format'
 import TierLadder from '../components/TierLadder.jsx'
 
 function PersonCard({ person }) {
@@ -42,14 +42,24 @@ export default function LuminatePage() {
 
   return (
     <div className="page-public">
-      <nav className="topnav">
-        <img src={KINZ_LOGO} alt="كينز" />
-        <div className="topnav-links">
-          <a href="#how">كيف تعمل</a>
-          <a href="#activities">الأنشطة</a>
-          <Link className="nav-login" to={enterTo}>
-            {enterLabel}
-          </Link>
+      <nav className="topnav" aria-label="كينز">
+        <div className="topnav-inner">
+          <a className="topnav-logo" href={SITE}>
+            <picture>
+              <source srcSet="/kinz/wordmark.webp" type="image/webp" />
+              <img src="/kinz/wordmark.png" alt="KINZ" width="160" height="64" />
+            </picture>
+          </a>
+          <div className="topnav-links">
+            <a href={`${SITE}/#why-kinz`}>لماذا كينز</a>
+            <a href={`${SITE}/#services`}>ماذا نقدم</a>
+            <a href={`${SITE}/#about`}>رؤيتنا</a>
+            <a href={`${SITE}/#faq`}>أسئلة شائعة</a>
+            <a href={`${SITE}/teach.html`}>انضم كمدرس</a>
+            <Link to="/family" aria-current="page">الأهل</Link>
+            <a href={`${SITE}/#contact`}>اتصل بنا</a>
+            <Link to={enterTo}>{enterLabel}</Link>
+          </div>
         </div>
       </nav>
 
