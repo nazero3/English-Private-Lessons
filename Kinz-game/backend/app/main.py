@@ -8,7 +8,6 @@ from sqlalchemy.exc import OperationalError
 from app.config import get_settings
 from app.database import Base, engine
 from app.routers import health, internal, play
-from app.modules.placement import PLACEMENT_CODE
 from app.seed_demo import seed_demo
 
 
@@ -35,9 +34,9 @@ async def lifespan(_app: FastAPI):
     # The local sqlite prototype recreates the schema. Production keeps its data.
     _prepare_schema(settings)
     try:
-        code = seed_demo()
-        print(f"[kinz-arcade] demo code ready: {code}")
-        print(f"[kinz-arcade] placement code ready: {PLACEMENT_CODE}")
+        code = seed_demo(include_demo=settings.seed_demo_mission)
+        if code:
+            print(f"[kinz-arcade] demo code ready: {code}")
     except Exception as exc:  # pragma: no cover — boot should still succeed
         print(f"[kinz-arcade] demo seed skipped: {exc}")
     yield

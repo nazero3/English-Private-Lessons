@@ -18,6 +18,7 @@ services:
       DOOR_REQUIRED: "true"
       DOOR_SECRET: ${ARCADE_DOOR_SECRET:?Set ARCADE_DOOR_SECRET}
       RESET_SCHEMA: "false"
+      SEED_DEMO_MISSION: "false"
       CORS_ORIGINS: https://kinz-teach.cloud
     ports: !reset []
 

@@ -19,6 +19,9 @@ class Settings(BaseSettings):
     # Local sqlite resets on startup so the prototype schema stays current.
     # Production compose sets this false and keeps the Postgres data.
     reset_schema: bool = True
+    # Local boot creates the published KINZDEMO mission. Production compose
+    # sets this false, which also revokes that mission if an older boot created it.
+    seed_demo_mission: bool = True
     # When true, play routes refuse anyone who did not enter from the operations desk.
     door_required: bool = False
     door_secret: str = ""

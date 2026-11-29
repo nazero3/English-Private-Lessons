@@ -182,16 +182,39 @@ def _ensure_placement(db) -> None:
     CodeVault(db, settings).issue_for_mission(mission, plaintext=PLACEMENT_CODE)
 
 
-def seed_demo() -> str:
+def _revoke_demo(db, settings) -> None:
+    """The published demo code must not stay playable on a locked deployment."""
+    code_hash = _hash_code(DEMO_CODE, settings.play_jwt_secret)
+    row = db.scalar(select(AccessCode).where(AccessCode.code_hash == code_hash))
+    if not row:
+        return
+    mission = db.get(Mission, row.mission_id)
+    if mission:
+        mission.revoked = True
+
+
+def seed_demo(*, include_demo: bool = True) -> str | None:
+    """Placement always. KINZDEMO only when this boot is a local demo.
+
+    A production boot passes include_demo=False. That leaves the classroom
+    placement code and revokes KINZDEMO if an older boot created it.
+    """
     Base.metadata.create_all(bind=engine)
     settings = get_settings()
     db = SessionLocal()
     try:
+        if not include_demo:
+            _revoke_demo(db, settings)
+            _ensure_placement(db)
+            db.commit()
+            return None
+
         code_hash = _hash_code(DEMO_CODE, settings.play_jwt_secret)
         row = db.scalar(select(AccessCode).where(AccessCode.code_hash == code_hash))
         if row:
             mission = db.get(Mission, row.mission_id)
             if mission:
+                mission.revoked = False
                 _refresh_demo_content(db, mission)
             _ensure_placement(db)
             db.commit()
