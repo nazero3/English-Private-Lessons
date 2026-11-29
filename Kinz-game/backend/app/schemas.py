@@ -26,8 +26,6 @@ class CreateMissionRequest(BaseModel):
     lesson_id: str | None = None
     curriculum: str | None = None
     max_runs: int | None = None
-    # Dev/demo only — ignored unless server allows (seed uses factory directly)
-    demo_code: str | None = None
 
 
 class CreateMissionResponse(BaseModel):

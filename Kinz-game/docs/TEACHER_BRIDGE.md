@@ -6,6 +6,8 @@ Kinz Arcade stays a sibling service. `english-tutor-react` should call it with a
 
 `POST {KINZ_GAME_URL}/internal/missions`
 
+`KINZ_GAME_URL` is the arcade API itself (`http://127.0.0.1:8001` locally, the arcade API container on the docker network in production). The public site does not proxy `/internal`. Do not point this at `https://kinz-teach.cloud/arcade`.
+
 Headers:
 
 - `X-Service-Token: <shared secret>`
@@ -75,6 +77,6 @@ Webhook or poll (not shipped yet): Arcade can POST best score + weak skills to t
 
 ```
 KINZ_GAME_URL=http://127.0.0.1:8001
-KINZ_GAME_SERVICE_TOKEN=dev-service-token-change-me
+KINZ_GAME_SERVICE_TOKEN=<same value as the arcade SERVICE_TOKEN>
 KINZ_GAME_PUBLIC_URL=http://127.0.0.1:5174
 ```

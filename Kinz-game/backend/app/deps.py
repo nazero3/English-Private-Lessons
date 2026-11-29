@@ -1,3 +1,5 @@
+import hmac
+
 from fastapi import Depends, Header, HTTPException
 from sqlalchemy.orm import Session
 
@@ -18,7 +20,13 @@ def require_service_token(
     token = x_service_token
     if not token and authorization and authorization.lower().startswith("bearer "):
         token = authorization.split(" ", 1)[1].strip()
-    if not token or token != settings.service_token:
+    expected = settings.service_token
+    if (
+        not token
+        or not expected
+        or len(token) > 256
+        or not hmac.compare_digest(token, expected)
+    ):
         raise HTTPException(status_code=401, detail="Invalid service token")
 
 

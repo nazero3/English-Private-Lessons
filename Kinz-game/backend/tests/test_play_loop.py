@@ -61,12 +61,17 @@ def test_three_hits_then_revive_then_defeat():
         if i < 2:
             assert data["event"] == "hit"
             assert data["run"]["souls"] == 2 - i
+            assert data["last_result"] == {"correct": False}
+            assert "answer" not in data["enemy"] and "correct" not in data["enemy"]
             enemy = data["enemy"]
         else:
             assert data["event"] == "downed"
             assert data["run"]["status"] == "downed"
+            assert data["last_result"] == {"correct": False}
             assert data["practice"]["kind"] == "revive"
             assert data["practice"]["status"] == "open"
+            for item in data["practice"]["items"]:
+                assert "expected" not in item and "answer" not in item
 
     practice = data["practice"]
     assert len(practice["items"]) == 1
@@ -184,6 +189,7 @@ def test_repeated_wrong_answers_do_not_copy_the_exercise():
         data = r.json()
         token = data["token"]
         assert data["event"] == "hit"
+        assert data["last_result"] == {"correct": False}
         assert data["enemy"]["prompt"] == missed_prompt
 
     while data["run"]["status"] == "in_progress":
@@ -198,6 +204,7 @@ def test_repeated_wrong_answers_do_not_copy_the_exercise():
         token = data["token"]
 
     assert data["event"] == "path_cleared"
+    assert data["mistakes"][0]["expected"]
     prompts = [it["prompt"] for it in data["practice"]["items"]]
     assert prompts == ["My uncle ___ (work) in a bank."]
     assert missed_prompt not in prompts
