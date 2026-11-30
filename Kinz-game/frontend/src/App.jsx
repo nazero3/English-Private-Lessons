@@ -25,7 +25,6 @@ export default function App() {
   const [desk, setDesk] = useState(null);
   const [state, setState] = useState(null);
   const [heroId, setHeroId] = useState(() => getSavedHeroId());
-  const [mistakes, setMistakes] = useState([]);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -59,7 +58,7 @@ export default function App() {
     };
   }, []);
 
-  function routeFromState(next, extra = {}) {
+  function routeFromState(next) {
     setState(next);
     if (next.mode === "placement") {
       if (!getSavedHeroId() && !heroId) {
@@ -69,8 +68,6 @@ export default function App() {
       setScreen("placement");
       return;
     }
-    if (extra.mistakes) setMistakes(extra.mistakes);
-
     if (next.run?.status === "downed" || (next.practice?.kind === "revive" && next.practice?.status === "open")) {
       setScreen(next.practice?.status === "open" ? "practice" : "play");
       return;
@@ -132,8 +129,7 @@ export default function App() {
     try {
       const data = await api.answer(itemId, answer);
       if (data.event === "path_cleared") {
-        setMistakes(data.mistakes || []);
-        routeFromState(data, { mistakes: data.mistakes || [] });
+        routeFromState(data);
       } else if (data.event === "downed") {
         setState(data);
         setScreen("practice");
@@ -179,7 +175,6 @@ export default function App() {
     setError("");
     try {
       const data = await api.restart();
-      setMistakes([]);
       setState(data);
       setScreen("character");
     } catch (e) {
@@ -249,7 +244,6 @@ export default function App() {
   function onExit() {
     setToken(null);
     setState(null);
-    setMistakes([]);
     setScreen("landing");
   }
 
@@ -347,7 +341,7 @@ export default function App() {
         <Results
           mission={state.mission}
           run={state.run}
-          mistakes={mistakes}
+          mistakes={state.mistakes || []}
           restart={state.restart}
           practice={state.practice}
           busy={busy}

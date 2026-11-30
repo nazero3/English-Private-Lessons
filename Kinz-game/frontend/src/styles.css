@@ -197,6 +197,16 @@ button:disabled {
   margin-bottom: 0.5rem;
 }
 
+.mistake-review {
+  max-height: 22rem;
+  overflow: auto;
+}
+
+.mistake-prompt {
+  white-space: pre-wrap;
+  margin: 0.2rem 0 0.35rem;
+}
+
 .hint {
   font-size: 0.85rem;
   color: var(--muted);

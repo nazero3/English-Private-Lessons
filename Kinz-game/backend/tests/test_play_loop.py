@@ -209,3 +209,10 @@ def test_repeated_wrong_answers_do_not_copy_the_exercise():
     assert prompts == ["My uncle ___ (work) in a bank."]
     assert missed_prompt not in prompts
     assert len(data["mistakes"]) == 1
+    assert data["mistakes"][0]["prompt"] == missed_prompt
+    assert data["mistakes"][0]["student_answer"] == "WRONG"
+
+    again = client.get("/play/state", headers=_auth(token))
+    assert again.status_code == 200, again.text
+    assert again.json()["mistakes"][0]["prompt"] == missed_prompt
+    assert again.json()["mistakes"][0]["expected"]

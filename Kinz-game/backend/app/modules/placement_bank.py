@@ -5,7 +5,9 @@ omitted: those items need the recordings, which were not attached. The stored
 `number` still matches the paper, so each paper starts at 21. A sitting shows
 1, 2, 3… for the level the student picked; it does not show this paper number.
 
-`correct` is a letter. It stays in this module and is never sent to the player.
+`correct` is a letter. It stays in this module. A finished report may name
+the right option in plain text; the letter is not a response field while the
+sitting is open.
 """
 
 from __future__ import annotations

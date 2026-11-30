@@ -212,16 +212,6 @@ class PlayService:
                 state = self._mission_state(mission, run, token)
                 state["event"] = "path_cleared"
                 state["practice"] = self._practice_public(practice) if practice else None
-                state["mistakes"] = [
-                    {
-                        "item_id": ri.item_id,
-                        "prompt": ri.prompt,
-                        "student_answer": ri.student_answer,
-                        "expected": ri.expected,
-                        "skill_tag": ri.skill_tag,
-                    }
-                    for ri in unique_misses(run.items)
-                ]
                 return state
         else:
             run.souls = max(0, run.souls - 1)
@@ -522,4 +512,21 @@ class PlayService:
             else [],
             "restart": gate.__dict__,
             "practice": self._practice_public(practice),
+            # The key for a miss is part of a finished run only. An open fight
+            # must not learn the answer from this list.
+            "mistakes": self._finished_mistakes(run),
         }
+
+    def _finished_mistakes(self, run: PlayRun | None) -> list[dict]:
+        if not run or run.status != RunStatus.finished.value:
+            return []
+        return [
+            {
+                "item_id": ri.item_id,
+                "prompt": ri.prompt,
+                "student_answer": ri.student_answer,
+                "expected": ri.expected,
+                "skill_tag": ri.skill_tag,
+            }
+            for ri in unique_misses(run.items or [])
+        ]
