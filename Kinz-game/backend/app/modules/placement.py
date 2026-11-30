@@ -8,8 +8,10 @@ beginner and elementary). Test 2 stays in the bank for a later level.
 A mark of PASS_MARK or more on A1 opens A2 without a new code. A weaker A1
 does not. A2 can also be chosen at the start, when A1 is already secure.
 
-Nothing in the public state says whether an answer was right. The key stays
-in the bank. Blank and skipped items do not add to the mark.
+Nothing in the public state says whether an answer was right while the
+sitting is still open. The key stays in the bank until finish. The finished
+report then lists each miss: the question, what the player chose, and the
+right option. Blank and skipped items do not add to the mark.
 """
 
 from __future__ import annotations
@@ -162,7 +164,51 @@ def build_report(answers: dict | None, level: str | None) -> dict:
         "offer_next": nxt,
         "summary": summary,
         "sections": sections,
+        "mistakes": _mistakes(stored, level),
     }
+
+
+def _mistakes(stored: dict, level: str | None) -> list[dict]:
+    """Questions that did not score, in play order.
+
+    The right option is named here because this list is only attached to a
+    finished report. The field is ``answer``, never ``correct``, so the bank
+    key does not become a response field.
+    """
+    misses: list[dict] = []
+    for index, item in enumerate(paper_items(level)):
+        entry = stored.get(item["id"]) or {}
+        choice = (entry.get("choice") or "").strip().lower()
+        right = str(item["correct"])
+        if choice == right:
+            continue
+        if choice in {"a", "b", "c", "d"}:
+            kind = "wrong"
+            yours = _option_line(item, choice)
+        elif entry.get("skipped"):
+            kind = "skipped"
+            yours = "Skipped"
+        else:
+            kind = "blank"
+            yours = "No answer"
+        misses.append(
+            {
+                "number": index + 1,
+                "section": _SECTION_LABEL[item["section"]],
+                "prompt": item["prompt"],
+                "yours": yours,
+                "answer": _option_line(item, right),
+                "kind": kind,
+            }
+        )
+    return misses
+
+
+def _option_line(item: dict, letter: str) -> str:
+    options = item["options"]
+    index = "abcd".find(letter)
+    text = options[index] if 0 <= index < len(options) else ""
+    return f"{letter.upper()}. {text}"
 
 
 def _check_papers() -> None:

@@ -366,6 +366,25 @@ function PlacementResult({ report, hero, busy, error, onContinue, onExit }) {
       <p className="hint">
         Skipped {report.skipped} · Unanswered {report.unanswered}
       </p>
+      {report.mistakes?.length ? (
+        <>
+          <h3>Mistakes</h3>
+          <ul className="mistakes mistake-review">
+            {report.mistakes.map((miss) => (
+              <li key={miss.number}>
+                <div className="meta">
+                  {miss.section} · {miss.number}
+                </div>
+                <div className="mistake-prompt">{miss.prompt}</div>
+                <div className="hint">You: {miss.yours}</div>
+                <div className="hint">Answer: {miss.answer}</div>
+              </li>
+            ))}
+          </ul>
+        </>
+      ) : (
+        <p className="meta">No mistakes on this path.</p>
+      )}
       <div className="btn-row">
         {report.offer_next ? (
           <button type="button" className="attack-btn" disabled={busy} onClick={onContinue}>

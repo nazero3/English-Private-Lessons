@@ -228,8 +228,60 @@ def test_strong_a1_opens_a2_and_a_weak_a1_does_not():
         assert report["passed"] is False
         assert report["offer_next"] is None
         assert report["unanswered"] == 20
+        assert len(report["mistakes"]) == 20
+        first = paper_items("a1")[0]
+        assert report["mistakes"][0]["yours"] == "No answer"
+        assert report["mistakes"][0]["answer"] == (
+            f"{first['correct'].upper()}. {first['options']['abcd'.find(first['correct'])]}"
+        )
         refused = client.post("/play/placement/next", headers=_auth(done.json()["token"]))
         assert refused.status_code == 409
+
+
+def test_finished_report_names_each_miss_and_an_open_sitting_does_not():
+    with _client() as client:
+        opened = _open(client, "a1")
+        token = opened["token"]
+        paper = paper_items("a1")
+        wrong = "b" if paper[0]["correct"] != "b" else "a"
+        saved = client.post(
+            "/play/placement",
+            json={"item_id": paper[0]["id"], "choice": wrong, "cursor": 0},
+            headers=_auth(token),
+        )
+        assert saved.status_code == 200, saved.text
+        open_names: set[str] = set()
+        _keys(saved.json(), open_names)
+        assert "correct" not in open_names
+        assert "mistakes" not in open_names
+        assert saved.json()["placement"]["report"] is None
+
+        client.post(
+            "/play/placement",
+            json={"item_id": paper[1]["id"], "choice": None, "skipped": True, "cursor": 1},
+            headers=_auth(token),
+        )
+        for item in paper[2:]:
+            client.post(
+                "/play/placement",
+                json={"item_id": item["id"], "choice": item["correct"], "cursor": 0},
+                headers=_auth(token),
+            )
+        finished = client.post("/play/placement/finish", headers=_auth(token))
+        assert finished.status_code == 200, finished.text
+        body = finished.json()
+        names: set[str] = set()
+        _keys(body, names)
+        assert "correct" not in names
+        report = body["placement"]["report"]
+        assert report["mark"] == 18
+        assert [row["kind"] for row in report["mistakes"]] == ["wrong", "skipped"]
+        assert report["mistakes"][0]["number"] == 1
+        assert report["mistakes"][0]["prompt"] == paper[0]["prompt"]
+        assert report["mistakes"][0]["yours"].startswith(wrong.upper() + ". ")
+        assert report["mistakes"][0]["answer"].startswith(paper[0]["correct"].upper() + ". ")
+        assert report["mistakes"][1]["yours"] == "Skipped"
+        assert report["mistakes"][1]["section"] in {"Grammar", "Vocabulary", "Reading"}
 
 
 def test_finish_hides_the_paper_and_a_second_finish_keeps_the_mark():

@@ -25,21 +25,20 @@ export default function Results({
 
       {mistakes?.length ? (
         <>
-          <h3 style={{ marginTop: "1.25rem" }}>Train these</h3>
-          <ul className="mistakes">
+          <h3 style={{ marginTop: "1.25rem" }}>Mistakes</h3>
+          <ul className="mistakes mistake-review">
             {mistakes.map((m) => (
               <li key={m.item_id}>
-                <div>{m.prompt}</div>
-                <div className="hint">
-                  You: {m.student_answer || "—"} · Answer: {m.expected}
-                </div>
+                <div className="mistake-prompt">{m.prompt}</div>
+                <div className="hint">You: {m.student_answer || "—"}</div>
+                <div className="hint">Answer: {m.expected}</div>
               </li>
             ))}
           </ul>
         </>
       ) : (
         <p className="meta" style={{ marginTop: "1rem" }}>
-          Perfect clear — restart ready.
+          No mistakes on this path.
         </p>
       )}
 
