@@ -35,7 +35,7 @@ npm test
 cp mcp.json.example ../../.cursor/mcp.json
 ```
 
-Edit `KINZ_EMAIL` / `KINZ_PASSWORD` for **local demo** users only (`ops@lesson-sheets.app` or `manager@lesson-sheets.app`, password `changeme` when `SEED_DEMO_USERS=true`).
+Set `KINZ_EMAIL` / `KINZ_PASSWORD` to an account in your **local** database. Create one with `python -m app.accounts create-manager` in `backend/`.
 
 4. Restart Cursor MCP so `kinz-mcp-server` appears, then ask: “Call kinz_health”.
 

@@ -41,6 +41,7 @@ from ..models import (
     User,
 )
 from ..phone import display_phone, normalize_syrian_phone
+from ..pin import checked_pin
 from ..routers.students import _portal_payload, _staff_can_manage
 from ..schemas import (
     ComplimentaryGrant,
@@ -49,7 +50,6 @@ from ..schemas import (
     ParentLinkStudent,
     ParentUpdate,
     PayIntentCreate,
-    PinChange,
     SpotlightUpdate,
 )
 
@@ -62,6 +62,13 @@ router = APIRouter(tags=["family"])
 
 def _family_code() -> str:
     return f"KF{uuid4().hex[:6].upper()}"
+
+
+def _new_pin_hash(raw: str) -> str:
+    try:
+        return hash_password(checked_pin(raw))
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 
 def _parent_dict(db: Session, profile: Profile) -> dict:
@@ -91,12 +98,7 @@ def _get_parent_profile(db: Session, parent_id: UUID) -> Profile:
 
 
 def _staff_can_see_parent(db: Session, staff: Profile, parent: Profile) -> bool:
-    if staff.role in (AppRole.manager, AppRole.operations):
-        return True
-    for student, _link in students_for_parent(db, parent.id):
-        if student.teacher_id == staff.id:
-            return True
-    return False
+    return staff.role in (AppRole.manager, AppRole.operations)
 
 
 def _whatsapp_pay_url(invoice_id: UUID, phone: str | None, period: str) -> str:
@@ -140,9 +142,7 @@ def create_parent(body: ParentCreate, staff: Profile = Depends(require_family_ed
     name = body.full_name.strip()
     if not name:
         raise HTTPException(status_code=400, detail="الاسم مطلوب")
-    pin = body.pin.strip()
-    if not pin.isdigit():
-        raise HTTPException(status_code=400, detail="رمز الدخول يجب أن يكون أرقاماً")
+    pin_hash = _new_pin_hash(body.pin)
 
     student = None
     if body.student_id:
@@ -159,7 +159,7 @@ def create_parent(body: ParentCreate, staff: Profile = Depends(require_family_ed
             email=None,
             phone=phone,
             family_code=_family_code(),
-            password_hash=hash_password(pin),
+            password_hash=pin_hash,
         )
     )
     db.add(Profile(id=user_id, full_name=name, role=AppRole.parent))
@@ -213,9 +213,7 @@ def update_parent(
             raise HTTPException(status_code=400, detail="هذا الرقم مسجّل مسبقاً")
         user.phone = phone
     if body.pin:
-        if not body.pin.strip().isdigit():
-            raise HTTPException(status_code=400, detail="رمز الدخول يجب أن يكون أرقاماً")
-        user.password_hash = hash_password(body.pin.strip())
+        user.password_hash = _new_pin_hash(body.pin)
     db.commit()
     return _parent_dict(db, profile)
 
@@ -600,17 +598,6 @@ def my_child(
     portal = _portal_payload(student, db, include_answers=False)
     portal["relationship"] = link.relationship
     return portal
-
-
-@router.post("/me/family/pin")
-def change_pin(body: PinChange, profile: Profile = Depends(require_parent), db: Session = Depends(get_db)):
-    pin = body.pin.strip()
-    if not pin.isdigit():
-        raise HTTPException(status_code=400, detail="رمز الدخول يجب أن يكون أرقاماً")
-    user = db.query(User).filter(User.id == profile.id).first()
-    user.password_hash = hash_password(pin)
-    db.commit()
-    return {"ok": True}
 
 
 @router.post("/me/family/spotlight")

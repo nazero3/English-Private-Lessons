@@ -51,8 +51,8 @@ def require_staff(profile: Profile = Depends(get_current_profile)) -> Profile:
 
 
 def require_family_editor(profile: Profile = Depends(get_current_profile)) -> Profile:
-    """Who may create a parent and link students. Operations covers the whole roster."""
-    if profile.role not in (AppRole.manager, AppRole.teacher, AppRole.operations):
+    """Operations manages parent accounts and PINs; managers retain full access."""
+    if profile.role not in (AppRole.manager, AppRole.operations):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Staff access required")
     return profile
 

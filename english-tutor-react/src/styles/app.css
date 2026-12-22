@@ -2333,6 +2333,30 @@ button.notify-item:disabled {
   padding: 0.3rem 0.8rem;
 }
 
+.pwa-banner--install {
+  justify-content: space-between;
+  background: #fff;
+  color: var(--ink);
+  border-bottom: 1px solid var(--line);
+  text-align: start;
+}
+
+.pwa-banner--install span {
+  flex: 1;
+  min-width: 0;
+}
+
+.pwa-banner--install .btn {
+  min-height: 36px;
+  padding: 0.3rem 0.8rem;
+}
+
+.pwa-banner--install .btn.ghost {
+  background: transparent;
+  color: var(--accent);
+  border-color: var(--line);
+}
+
 .pwa-install {
   position: fixed;
   z-index: 40;
@@ -2348,6 +2372,11 @@ button.notify-item:disabled {
   border-radius: 14px;
   background: #fff;
   box-shadow: 0 18px 50px rgba(11, 16, 36, 0.16);
+}
+
+.pwa-install__copy {
+  flex: 1;
+  min-width: 0;
 }
 
 .pwa-install p {

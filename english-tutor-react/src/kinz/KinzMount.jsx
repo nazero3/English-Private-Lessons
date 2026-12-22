@@ -16,7 +16,7 @@ export default function KinzMount() {
           <NavLink to={KINZ_BASE}>Families</NavLink>
         </nav>
         <p className="kinz-preview__hint">
-          Parent app preview · demo phone <strong>0993000001</strong> · PIN <strong>123456</strong>
+          Parent app preview
         </p>
         <Link className="kinz-preview__exit" to="/operations">
           Exit preview

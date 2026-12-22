@@ -36,6 +36,15 @@ set -a
 source .env
 set +a
 
+# Anyone who reads the public repository could sign in as a manager with these.
+# Stop before touching the running stack.
+case "${JWT_SECRET:-}" in
+  ''|change-me*|dev-secret*)
+    echo "JWT_SECRET in .env is missing or is the published example. Set it to: openssl rand -hex 32"
+    exit 1
+    ;;
+esac
+
 COMPOSE_FILES=(-f docker-compose.yml)
 if [[ -n "${DOMAIN:-}" ]]; then
   echo "DOMAIN=${DOMAIN} — deploying with Caddy HTTPS"
