@@ -9,7 +9,6 @@ class Settings(BaseSettings):
     jwt_algorithm: str = "HS256"
     jwt_expire_hours: int = 72
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173,http://localhost:5174,http://127.0.0.1:5174"
-    seed_demo_users: bool = True
     # Shared with the arcade stack. Empty until the deploy script writes them.
     arcade_public_url: str = ""
     arcade_door_secret: str = ""

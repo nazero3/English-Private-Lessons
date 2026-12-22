@@ -36,7 +36,7 @@ export function resolveConfig(env = process.env) {
   const password = env.KINZ_PASSWORD ? String(env.KINZ_PASSWORD) : null
   if (!token && (!email || !password)) {
     throw new Error(
-      'Set KINZ_TOKEN, or both KINZ_EMAIL and KINZ_PASSWORD. Local demo: ops@lesson-sheets.app / changeme (sessions + hours). Use manager@lesson-sheets.app for students, payments, and prize requests.',
+      'Set KINZ_TOKEN, or both KINZ_EMAIL and KINZ_PASSWORD. Use an operations account for sessions and hours, or a manager account for students, payments, and prize requests.',
     )
   }
 

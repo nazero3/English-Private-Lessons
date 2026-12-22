@@ -17,3 +17,10 @@ dist/
 .cursor/
 AGENTS.md
 kinzfamilies.pptx
+# Private keys and money sheets. This repository is public.
+*.key
+*.key.pub
+*.pem
+id_rsa*
+id_ed25519*
+/*.xlsx

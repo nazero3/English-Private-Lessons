@@ -3,31 +3,10 @@ from uuid import UUID
 
 from sqlalchemy.orm import Session
 
-from .auth import hash_password
-from .config import settings
 from .database import SessionLocal, engine
-from .models import (
-    Activity,
-    AppRole,
-    Base,
-    Course,
-    ParentStudent,
-    Prize,
-    Profile,
-    PublicSpotlight,
-    Student,
-    Subscription,
-    TeacherCourseAssignment,
-    User,
-)
+from .models import Activity, Base, Course, Prize
 from .student_identity import backfill_session_student_names
 
-MANAGER_ID = UUID("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa")
-TEACHER_ID = UUID("bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb")
-STUDENT_USER_ID = UUID("cccccccc-cccc-cccc-cccc-cccccccccccc")
-STUDENT_ROSTER_ID = UUID("dddddddd-dddd-dddd-dddd-dddddddddddd")
-PARENT_ID = UUID("eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee")
-OPS_ID = UUID("ffffffff-ffff-ffff-ffff-ffffffffffff")
 COURSE_G9 = UUID("11111111-1111-1111-1111-111111111111")
 COURSE_G12 = UUID("22222222-2222-2222-2222-222222222222")
 
@@ -41,7 +20,6 @@ def init_db() -> None:
     try:
         patch_db_defaults(db)
         ensure_courses(db)
-        seed_users(db)
         seed_lessons_if_empty(db)
         ensure_family_catalog(db)
     finally:
@@ -240,7 +218,7 @@ def patch_db_defaults(db: Session) -> None:
 
 
 def ensure_courses(db: Session) -> None:
-    """Always ensure the two curriculum courses exist (needed for demo assignment)."""
+    """Always ensure the two curriculum courses exist (course assignment and the lesson seed point at them)."""
     rows = [
         (COURSE_G9, "grade_9", "Grade 9 English", "9"),
         (COURSE_G12, "grade_12", "Grade 12 English", "12"),
@@ -253,227 +231,6 @@ def ensure_courses(db: Session) -> None:
         changed = True
     if changed:
         db.commit()
-
-
-def seed_users(db: Session) -> None:
-    if not settings.seed_demo_users:
-        return
-    first_install = not db.query(Profile).filter(Profile.id == MANAGER_ID).first()
-    if first_install:
-        ensure_courses(db)
-
-        db.add(
-            User(
-                id=MANAGER_ID,
-                email="manager@lesson-sheets.app",
-                password_hash=hash_password("changeme"),
-            )
-        )
-        db.add(
-            User(
-                id=TEACHER_ID,
-                email="teacher@lesson-sheets.app",
-                password_hash=hash_password("changeme"),
-            )
-        )
-        db.add(
-            Profile(
-                id=MANAGER_ID,
-                full_name="Manager",
-                role=AppRole.manager,
-                can_access_private_lessons=True,
-                can_access_math_grade9=True,
-                can_access_math_grade12=True,
-                can_access_physics_grade12=True,
-            )
-        )
-        db.add(
-            Profile(
-                id=TEACHER_ID,
-                full_name="Teacher",
-                role=AppRole.teacher,
-                can_access_private_lessons=False,
-                can_access_math_grade9=False,
-            )
-        )
-        db.flush()
-
-        if db.query(Course).filter(Course.id == COURSE_G9).first():
-            exists = (
-                db.query(TeacherCourseAssignment)
-                .filter(
-                    TeacherCourseAssignment.teacher_id == TEACHER_ID,
-                    TeacherCourseAssignment.course_id == COURSE_G9,
-                )
-                .first()
-            )
-            if not exists:
-                db.add(
-                    TeacherCourseAssignment(
-                        teacher_id=TEACHER_ID,
-                        course_id=COURSE_G9,
-                    )
-                )
-
-        db.commit()
-        ensure_demo_student(db)
-        ensure_demo_parent(db)
-
-    ensure_demo_operations(db)
-    ensure_family_catalog(db)
-
-
-def ensure_demo_student(db: Session) -> None:
-    if not db.query(Profile).filter(Profile.id == TEACHER_ID).first():
-        return
-    if db.query(Profile).filter(Profile.id == STUDENT_USER_ID).first():
-        return
-    if db.query(User).filter(User.email == "student@lesson-sheets.app").first():
-        return
-    db.add(
-        User(
-            id=STUDENT_USER_ID,
-            email="student@lesson-sheets.app",
-            password_hash=hash_password("changeme"),
-        )
-    )
-    db.add(
-        Profile(
-            id=STUDENT_USER_ID,
-            full_name="Demo Student",
-            role=AppRole.student,
-        )
-    )
-    db.flush()
-    if not db.query(Student).filter(Student.id == STUDENT_ROSTER_ID).first():
-        db.add(
-            Student(
-                id=STUDENT_ROSTER_ID,
-                teacher_id=TEACHER_ID,
-                user_id=STUDENT_USER_ID,
-                full_name="Demo Student",
-            )
-        )
-    db.commit()
-
-
-def ensure_demo_parent(db: Session) -> None:
-    from datetime import UTC, datetime, timedelta
-
-    from .family import award_credit, ensure_membership
-
-    if not db.query(Profile).filter(Profile.id == STUDENT_ROSTER_ID).first() and not db.query(
-        Student
-    ).filter(Student.id == STUDENT_ROSTER_ID).first():
-        return
-    if db.query(Profile).filter(Profile.id == PARENT_ID).first():
-        ensure_family_catalog(db)
-        return
-    if db.query(User).filter(User.phone == "+963993000001").first():
-        return
-    db.add(
-        User(
-            id=PARENT_ID,
-            email=None,
-            phone="+963993000001",
-            family_code="KFDEMO1",
-            password_hash=hash_password("123456"),
-        )
-    )
-    db.add(Profile(id=PARENT_ID, full_name="أم سارة", role=AppRole.parent))
-    db.flush()
-    if db.query(Student).filter(Student.id == STUDENT_ROSTER_ID).first():
-        exists = (
-            db.query(ParentStudent)
-            .filter(ParentStudent.parent_id == PARENT_ID, ParentStudent.student_id == STUDENT_ROSTER_ID)
-            .first()
-        )
-        if not exists:
-            db.add(
-                ParentStudent(
-                    parent_id=PARENT_ID,
-                    student_id=STUDENT_ROSTER_ID,
-                    relationship="mother",
-                )
-            )
-    award_credit(
-        db,
-        parent_id=PARENT_ID,
-        amount=120,
-        source="bonus",
-        source_key="seed:parent-welcome",
-        note="رصيد ترحيبي",
-    )
-    ensure_membership(db, PARENT_ID)
-    now = datetime.now(UTC)
-    db.add(
-        Subscription(
-            parent_id=PARENT_ID,
-            status="complimentary",
-            period="grant",
-            price=0,
-            starts_at=now,
-            ends_at=now + timedelta(days=90),
-            complimentary_reason="عضوية تجريبية",
-        )
-    )
-    db.add(
-        PublicSpotlight(
-            parent_id=PARENT_ID,
-            kind="vip_parent",
-            display_name="أم سارة",
-            badge="بطاقة برونز",
-            tier="bronze",
-            opted_in=True,
-            sort_order=1,
-        )
-    )
-    db.add(
-        PublicSpotlight(
-            parent_id=PARENT_ID,
-            student_id=STUDENT_ROSTER_ID,
-            kind="best_student",
-            display_name="سارة",
-            badge="نجم الحضور",
-            tier="",
-            opted_in=True,
-            sort_order=1,
-        )
-    )
-    db.add(
-        PublicSpotlight(
-            parent_id=PARENT_ID,
-            kind="good_parent",
-            display_name="أم سارة",
-            badge="شريك الأسبوع",
-            tier="bronze",
-            opted_in=True,
-            sort_order=1,
-        )
-    )
-    db.commit()
-
-
-def ensure_demo_operations(db: Session) -> None:
-    if db.query(Profile).filter(Profile.id == OPS_ID).first():
-        return
-    if db.query(User).filter(User.email == "ops@lesson-sheets.app").first():
-        return
-    db.add(
-        User(
-            id=OPS_ID,
-            email="ops@lesson-sheets.app",
-            password_hash=hash_password("changeme"),
-        )
-    )
-    db.add(
-        Profile(
-            id=OPS_ID,
-            full_name="Operations",
-            role=AppRole.operations,
-        )
-    )
-    db.commit()
 
 
 def ensure_family_catalog(db: Session) -> None:

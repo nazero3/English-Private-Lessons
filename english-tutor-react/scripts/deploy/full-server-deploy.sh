@@ -29,5 +29,4 @@ echo ""
 echo "Before sharing with teachers:"
 echo "  1. Set DOMAIN + ACME_EMAIL in .env for HTTPS"
 echo "  2. Set CORS_ORIGINS=https://your-domain.com"
-echo "  3. Set SEED_DEMO_USERS=false and redeploy"
-echo "  4. Change demo passwords in the manager dashboard"
+echo '  3. Create your manager: docker compose exec api python -m app.accounts create-manager --email you@example.com'

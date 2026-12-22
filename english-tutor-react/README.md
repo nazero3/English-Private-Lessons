@@ -42,7 +42,11 @@ After GitHub secrets are set (see **[docs/DEPLOY.md](docs/DEPLOY.md)** — secti
 - **Database:** PostgreSQL in Docker
 - **HTTPS:** Caddy + Let's Encrypt (when `DOMAIN` is set)
 
-Demo logins: `manager@lesson-sheets.app` / `teacher@lesson-sheets.app` — password `changeme` (change before sharing).
+No account is installed by default. Create the first manager on the server, then add everyone else from the manager dashboard:
+
+```bash
+docker compose exec api python -m app.accounts create-manager --email you@example.com --name "Your Name"
+```
 
 ### Option B — Supabase (legacy)
 

@@ -65,7 +65,6 @@ Edit `.env` before sharing with teachers:
 |----------|------------------|
 | `JWT_SECRET` | Auto-generated — keep secret |
 | `POSTGRES_PASSWORD` | Auto-generated — keep secret |
-| `SEED_DEMO_USERS` | `false` after first login |
 | `CORS_ORIGINS` | `https://your-domain.com` (or `http://YOUR_IP` for IP-only) |
 
 ## Phase 4 — Deploy (IP-only, HTTP)
@@ -77,12 +76,11 @@ bash scripts/deploy/verify.sh YOUR_SERVER_IP
 
 Open `http://YOUR_SERVER_IP` in a browser.
 
-Demo logins (change passwords immediately):
+No account is installed by default. Create the first manager (the password is asked for, not typed in the command):
 
-| Role | Email | Password |
-|------|-------|----------|
-| Manager | manager@lesson-sheets.app | changeme |
-| Teacher | teacher@lesson-sheets.app | changeme |
+```bash
+docker compose exec api python -m app.accounts create-manager --email you@example.com --name "Your Name"
+```
 
 ## Phase 5 — Domain + HTTPS
 
@@ -103,7 +101,6 @@ Edit `.env`:
 DOMAIN=lessons.yourdomain.com
 ACME_EMAIL=you@example.com
 CORS_ORIGINS=https://lessons.yourdomain.com
-SEED_DEMO_USERS=false
 ```
 
 Redeploy:
@@ -130,8 +127,7 @@ bash scripts/deploy/install-backup-cron.sh
 bash scripts/deploy/backup-db.sh
 ```
 
-- Change all demo passwords via the manager dashboard.
-- Set `SEED_DEMO_USERS=false` in `.env`, then `bash scripts/deploy/deploy.sh`.
+- Servers installed before December 2026 may still hold demo accounts with public passwords. List them with `docker compose exec api python -m app.accounts demo`, then add `--remove`.
 - Optional: enable DigitalOcean droplet snapshots ($1–2/mo).
 
 ## Local development (without Docker)
@@ -172,7 +168,6 @@ Open http://localhost:5173
 | `DOMAIN` | `.env` | Enables Caddy HTTPS when set |
 | `ACME_EMAIL` | `.env` | Let's Encrypt registration email |
 | `CORS_ORIGINS` | `.env` | Allowed browser origins for API |
-| `SEED_DEMO_USERS` | `.env` | Set `false` after first deploy |
 | `VITE_API_URL` | build-time | Leave empty for same-origin `/api` (default in Docker) |
 
 ## Files

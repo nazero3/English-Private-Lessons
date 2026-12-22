@@ -3,7 +3,19 @@ import { Link } from 'react-router-dom'
 import { api } from '../lib/api'
 import { useAuth } from '../lib/AuthContext'
 
-const emptyParent = { full_name: '', phone: '', pin: '123456', student_id: '', relationship: 'guardian' }
+// Staff hand this PIN to the parent, so the form offers one nobody can guess.
+function suggestPin() {
+  const [value] = crypto.getRandomValues(new Uint32Array(1))
+  return String(value % 100_000_000).padStart(8, '0')
+}
+
+const newParent = () => ({
+  full_name: '',
+  phone: '',
+  pin: suggestPin(),
+  student_id: '',
+  relationship: 'guardian',
+})
 
 export default function ParentsPage() {
   const { profile } = useAuth()
@@ -15,7 +27,7 @@ export default function ParentsPage() {
   const [students, setStudents] = useState([])
   const [payments, setPayments] = useState([])
   const [redemptions, setRedemptions] = useState([])
-  const [form, setForm] = useState(emptyParent)
+  const [form, setForm] = useState(newParent)
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
   const [selected, setSelected] = useState(null)
@@ -80,9 +92,9 @@ export default function ParentsPage() {
           student_id: form.student_id || undefined,
           relationship: form.relationship,
         }),
-      'Parent saved. They sign in at /family with this phone and PIN.',
+      `Parent saved. They sign in at /family with this phone and PIN ${form.pin.trim()}.`,
     )
-    if (ok) setForm(emptyParent)
+    if (ok) setForm(newParent())
   }
 
   const removeFamily = async (row) => {
@@ -283,7 +295,7 @@ export default function ParentsPage() {
                     type="button"
                     className="btn secondary"
                     onClick={() => {
-                      const pin = window.prompt('New 6-digit PIN', '123456')
+                      const pin = window.prompt('New PIN, 6 to 8 digits. Give it to the parent.', suggestPin())
                       if (pin) run(() => api.updateParent(selected.id, { pin }), 'PIN updated.')
                     }}
                   >
