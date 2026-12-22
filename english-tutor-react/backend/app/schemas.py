@@ -265,10 +265,6 @@ class SpotlightUpdate(BaseModel):
     badge: str | None = None
 
 
-class PinChange(BaseModel):
-    pin: str = Field(min_length=4, max_length=8)
-
-
 class ComplimentaryGrant(BaseModel):
     reason: str = "منحة إدارية"
     days: int = 30

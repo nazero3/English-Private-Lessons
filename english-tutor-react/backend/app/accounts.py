@@ -2,18 +2,20 @@
 
     python -m app.accounts create-manager --email you@example.com --name "Your Name"
     python -m app.accounts demo            # list leftover demo accounts, change nothing
-    python -m app.accounts demo --remove   # delete the unused ones
+    python -m app.accounts demo --remove   # delete unused ones; disable public passwords on the rest
 
 Older versions installed demo accounts whose passwords are in the public
 repository. Deleting a teacher also deletes that teacher's lesson hours, so
 an account that somebody adopted (new password) or that holds real lessons
-is reported and kept.
+is reported and kept. Cleanup replaces any remaining public password with a
+random one, so no published credential can open an account.
 """
 
 from __future__ import annotations
 
 import argparse
 import getpass
+import secrets
 import sys
 from dataclasses import dataclass
 from uuid import UUID, uuid4
@@ -98,6 +100,15 @@ def remove_unused_demo_accounts(db: Session) -> list[DemoAccount]:
     return removed
 
 
+def disable_demo_passwords(db: Session) -> list[DemoAccount]:
+    disabled = [account for account in find_demo_accounts(db) if account.published_password]
+    for account in disabled:
+        user = db.get(User, account.user_id)
+        user.password_hash = hash_password(secrets.token_urlsafe(32))
+    db.flush()
+    return disabled
+
+
 def create_manager(db: Session, email: str, name: str, password: str) -> UUID:
     email = email.lower().strip()
     if len(password) < MIN_PASSWORD:
@@ -150,6 +161,8 @@ def main(argv: list[str] | None = None) -> int:
         if args.remove:
             for account in remove_unused_demo_accounts(db):
                 print(f"removed  {account.label}")
+            for account in disable_demo_passwords(db):
+                print(f"disabled  {account.label}")
             db.commit()
         left = find_demo_accounts(db)
         for account in left:

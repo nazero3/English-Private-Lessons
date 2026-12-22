@@ -9,9 +9,15 @@ from fastapi import HTTPException
 from sqlalchemy import text
 from sqlalchemy.exc import OperationalError
 
-from app.accounts import create_manager, find_demo_accounts, remove_unused_demo_accounts
-from app.auth import hash_password
+from app.accounts import (
+    create_manager,
+    disable_demo_passwords,
+    find_demo_accounts,
+    remove_unused_demo_accounts,
+)
+from app.auth import hash_password, verify_password
 from app.database import SessionLocal
+from app.deps import require_family_editor
 from app.login_guard import MAX_PER_ACCOUNT, MAX_PER_ADDRESS, WINDOW_SECONDS, LoginGuard, client_address
 from app.models import AppRole, LessonSession, Profile, User
 from app.pin import checked_pin
@@ -82,6 +88,20 @@ class PinTests(unittest.TestCase):
         self.assertEqual(checked_pin(" 48291734 "), "48291734")
 
 
+class FamilyEditorTests(unittest.TestCase):
+    def test_operations_and_manager_can_manage_pins(self):
+        for role in (AppRole.operations, AppRole.manager):
+            with self.subTest(role):
+                profile = SimpleNamespace(role=role)
+                self.assertIs(require_family_editor(profile), profile)
+
+    def test_teacher_and_parent_cannot_manage_pins(self):
+        for role in (AppRole.teacher, AppRole.parent):
+            with self.subTest(role), self.assertRaises(HTTPException) as caught:
+                require_family_editor(SimpleNamespace(role=role))
+            self.assertEqual(caught.exception.status_code, 403)
+
+
 class DemoAccountTests(unittest.TestCase):
     TEACHER = UUID("bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb")
     MANAGER = UUID("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa")
@@ -118,6 +138,17 @@ class DemoAccountTests(unittest.TestCase):
         self.db.flush()
         self.assertEqual(remove_unused_demo_accounts(self.db), [])
         self.assertIn("hours", find_demo_accounts(self.db)[0].keep_reason)
+
+    def test_disables_a_public_password_without_deleting_lesson_hours(self):
+        self.add(self.TEACHER, AppRole.teacher)
+        self.db.add(
+            LessonSession(teacher_id=self.TEACHER, student_name="Sara", hours=2, session_date=datetime.now(UTC))
+        )
+        self.db.flush()
+        self.assertEqual(len(disable_demo_passwords(self.db)), 1)
+        user = self.db.get(User, self.TEACHER)
+        self.assertFalse(verify_password("changeme", user.password_hash))
+        self.assertEqual(self.db.query(LessonSession).filter(LessonSession.teacher_id == self.TEACHER).count(), 1)
 
     def test_keeps_an_adopted_account(self):
         self.add(self.TEACHER, AppRole.teacher, password="a private password")

@@ -471,7 +471,7 @@ export default function ManagerHome() {
           ) : null}
 
           <h3 className="staff-subhead">Operations</h3>
-          <p className="muted staff-subhead__hint">Hours and sessions only — no curriculum or families.</p>
+          <p className="muted staff-subhead__hint">Hours, sessions, students, schedules, and family PINs — no curriculum.</p>
 
           <div className="grid-2">
             <section className="panel">

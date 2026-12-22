@@ -202,7 +202,6 @@ function primaryNav(role) {
 
 function secondaryLinks(role) {
   if (role === 'manager') return [{ to: '/manager/parents', label: 'Families' }]
-  if (role === 'teacher') return [{ to: '/teacher/parents', label: 'Families' }]
   return []
 }
 
@@ -338,9 +337,6 @@ export function AppLayout() {
               <>
                 <NavLink className={navClass} to="/teacher/students">
                   Students
-                </NavLink>
-                <NavLink className={navClass} to="/teacher/parents">
-                  Families
                 </NavLink>
                 <NavLink className={navClass} to="/teacher/sessions">
                   Classes

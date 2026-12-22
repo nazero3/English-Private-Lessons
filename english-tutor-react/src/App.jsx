@@ -195,7 +195,6 @@ export default function App() {
                 <Route path="/teacher/hours" element={<HoursPage />} />
                 <Route path="/teacher/students" element={<StudentsPage />} />
                 <Route path="/teacher/students/:studentId" element={<StudentProfilePage />} />
-                <Route path="/teacher/parents" element={<ParentsPage />} />
               </Route>
             </Route>
           </Route>

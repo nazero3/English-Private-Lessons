@@ -86,10 +86,6 @@ export const api = {
     return request(`/api/me/family/children/${studentId}`)
   },
 
-  async changePin(pin) {
-    return request('/api/me/family/pin', { method: 'POST', body: JSON.stringify({ pin }) })
-  },
-
   async setSpotlight(payload) {
     return request('/api/me/family/spotlight', { method: 'POST', body: JSON.stringify(payload) })
   },

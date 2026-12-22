@@ -5,8 +5,14 @@ import { useAuth } from '../lib/AuthContext'
 
 // Staff hand this PIN to the parent, so the form offers one nobody can guess.
 function suggestPin() {
-  const [value] = crypto.getRandomValues(new Uint32Array(1))
-  return String(value % 100_000_000).padStart(8, '0')
+  const runs = '01234567890123456789'
+  for (;;) {
+    const [value] = crypto.getRandomValues(new Uint32Array(1))
+    const pin = String(value % 100_000_000).padStart(8, '0')
+    if (new Set(pin).size >= 3 && !runs.includes(pin) && !runs.includes([...pin].reverse().join(''))) {
+      return pin
+    }
+  }
 }
 
 const newParent = () => ({
@@ -21,7 +27,7 @@ export default function ParentsPage() {
   const { profile } = useAuth()
   const isManager = profile?.role === 'manager'
   const back =
-    profile?.role === 'manager' ? '/manager' : profile?.role === 'operations' ? '/operations' : '/teacher'
+    profile?.role === 'manager' ? '/manager' : '/operations'
   const [tab, setTab] = useState('families')
   const [parents, setParents] = useState([])
   const [students, setStudents] = useState([])

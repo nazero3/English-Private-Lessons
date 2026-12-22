@@ -127,7 +127,7 @@ bash scripts/deploy/install-backup-cron.sh
 bash scripts/deploy/backup-db.sh
 ```
 
-- Servers installed before December 2026 may still hold demo accounts with public passwords. List them with `docker compose exec api python -m app.accounts demo`, then add `--remove`.
+- Servers installed before December 2026 may still hold demo accounts with public passwords. List them with `docker compose exec api python -m app.accounts demo`, then add `--remove`. Cleanup deletes unused demo accounts and replaces public passwords on accounts retained for real lessons or adoption with random passwords, preserving their hours.
 - Optional: enable DigitalOcean droplet snapshots ($1–2/mo).
 
 ## Local development (without Docker)

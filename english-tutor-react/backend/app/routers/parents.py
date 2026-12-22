@@ -50,7 +50,6 @@ from ..schemas import (
     ParentLinkStudent,
     ParentUpdate,
     PayIntentCreate,
-    PinChange,
     SpotlightUpdate,
 )
 
@@ -99,12 +98,7 @@ def _get_parent_profile(db: Session, parent_id: UUID) -> Profile:
 
 
 def _staff_can_see_parent(db: Session, staff: Profile, parent: Profile) -> bool:
-    if staff.role in (AppRole.manager, AppRole.operations):
-        return True
-    for student, _link in students_for_parent(db, parent.id):
-        if student.teacher_id == staff.id:
-            return True
-    return False
+    return staff.role in (AppRole.manager, AppRole.operations)
 
 
 def _whatsapp_pay_url(invoice_id: UUID, phone: str | None, period: str) -> str:
@@ -604,14 +598,6 @@ def my_child(
     portal = _portal_payload(student, db, include_answers=False)
     portal["relationship"] = link.relationship
     return portal
-
-
-@router.post("/me/family/pin")
-def change_pin(body: PinChange, profile: Profile = Depends(require_parent), db: Session = Depends(get_db)):
-    user = db.query(User).filter(User.id == profile.id).first()
-    user.password_hash = _new_pin_hash(body.pin)
-    db.commit()
-    return {"ok": True}
 
 
 @router.post("/me/family/spotlight")

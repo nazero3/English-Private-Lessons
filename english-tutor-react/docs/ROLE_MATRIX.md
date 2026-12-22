@@ -9,6 +9,7 @@
 | Assign courses to teachers | Yes | No | No | No |
 | Create teacher | Yes | No | No | No |
 | Create operations account | Yes | No | No | No |
+| Manage parents and reset PINs | Yes | Yes | No | No |
 | Open lesson pack / print | Yes | No | Assigned only | No |
 | Check mode + save session | Yes | No | Own sessions | No |
 | Log class hours | Yes | No | Own sessions | Own only |
