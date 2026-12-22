@@ -10,6 +10,8 @@ export default defineConfig({
       injectRegister: false,
       includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
       manifest: {
+        // Installed-app identity. Leave this stable once people have installed.
+        // It does not set the Android package targetSdk; see pwaInstallPath.
         id: '/',
         name: 'Kinz Teacher Platform',
         short_name: 'Kinz Teacher',
